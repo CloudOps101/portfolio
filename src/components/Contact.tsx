@@ -1,133 +1,104 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { motion } from "motion/react";
 import { profile } from "@/lib/data";
-import { ArrowUpRight, Lines, Magnetic, Reveal } from "./ui";
+import { Eyebrow, GitHubIcon, LinkedInIcon, Lines, Magnetic, Reveal } from "./ui";
 
-function LocalTime() {
-  const [time, setTime] = useState("");
-  useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-US", {
-      timeZone: profile.timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    });
-    const tick = () => setTime(fmt.format(new Date()));
-    tick();
-    const id = setInterval(tick, 15000);
-    return () => clearInterval(id);
-  }, []);
-  return <span suppressHydrationWarning>{time || "--:--"} CT</span>;
+const EarthGlobe = dynamic(() => import("./EarthGlobe"), { ssr: false });
+
+function MailIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  );
 }
 
-export default function Contact() {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {}
-  };
-
-  const socials = [
-    { label: "GitHub", href: profile.github, handle: "CloudOps101" },
-    { label: "LinkedIn", href: profile.linkedin, handle: "opeyemi-ayeni" },
-    { label: "Résumé", href: profile.resume, handle: "PDF" },
-  ];
-
+function ResumeIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
-    <footer id="contact" className="relative overflow-hidden border-t border-line">
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="blob absolute left-1/2 top-[55%] h-[46vw] w-[70vw] -translate-x-1/2 rounded-full bg-accent/[0.10]" />
-      </div>
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+      <path d="M14 3v5h5M9 13h6M9 17h4" />
+    </svg>
+  );
+}
 
-      <div className="shell relative pt-28 md:pt-44">
+const links = [
+  { label: "Email", href: `mailto:${profile.email}`, Icon: MailIcon, external: false, hue: "167,139,250" },
+  { label: "GitHub", href: profile.github, Icon: GitHubIcon, external: true, hue: "226,232,240" },
+  { label: "LinkedIn", href: profile.linkedin, Icon: LinkedInIcon, external: true, hue: "96,165,250" },
+  { label: "Résumé", href: profile.resume, Icon: ResumeIcon, external: true, hue: "103,232,249" },
+];
+
+export default function Contact() {
+  return (
+    <footer id="contact" className="relative overflow-hidden pt-28 md:pt-40">
+      <div className="shell relative z-10 text-center">
         <Reveal>
-          <p className="label mb-8 flex items-center gap-3">
-            <span className="text-accent">06</span>
-            <span className="h-px w-10 bg-line" />
-            Contact
+          <Eyebrow index="07">Contact</Eyebrow>
+        </Reveal>
+        <h2 className="mx-auto mt-7 max-w-4xl text-[clamp(2.3rem,5.4vw,4.4rem)] font-extralight leading-[1.06] tracking-[-0.04em]">
+          <Lines lines={["Have a product in mind?", <span key="b">Let&rsquo;s make it <span className="serif text-gradient text-[1.1em]">stellar.</span></span>]} />
+        </h2>
+        <Reveal delay={0.15}>
+          <p className="mx-auto mt-7 max-w-lg text-[1rem] leading-relaxed text-muted">
+            Tell me what you are building. I&rsquo;ll come back with clear next steps, a realistic timeline and an honest view of scope.
           </p>
         </Reveal>
-        <h2 className="text-[clamp(3rem,11vw,11rem)] font-semibold leading-[0.86] tracking-[-0.055em]">
-          <Lines
-            lines={[
-              "Have a product",
-              <span key="b">
-                to <span className="serif-accent font-normal text-accent">build?</span>
-              </span>,
-            ]}
-          />
-        </h2>
 
-        <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-12 md:items-end">
-          <Reveal className="md:col-span-7">
-            <p className="max-w-lg text-lg leading-relaxed text-muted">
-              Tell me what you are building and I will come back with clear next steps, a realistic
-              timeline and an honest view of scope.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Magnetic strength={0.25}>
+        <ul className="mt-12 flex flex-wrap justify-center gap-4 md:gap-6">
+          {links.map(({ label, href, Icon, external, hue }, i) => (
+            <motion.li
+              key={label}
+              initial={{ opacity: 0, y: 24, scale: 0.8 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.9, delay: 0.2 + i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <Magnetic strength={0.35}>
                 <a
-                  href={`mailto:${profile.email}`}
-                  data-cursor="Email"
-                  className="group flex items-center gap-4 rounded-full bg-accent py-2.5 pl-7 pr-2.5 text-base font-medium text-black md:text-lg"
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+                  aria-label={label}
+                  className="group flex flex-col items-center gap-3"
                 >
-                  <span className="break-all">{profile.email}</span>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-accent transition-transform duration-500 group-hover:rotate-45">
-                    <ArrowUpRight className="h-5 w-5" />
+                  <span
+                    className="ring-gradient relative flex h-16 w-16 items-center justify-center rounded-full bg-[linear-gradient(160deg,rgba(255,255,255,0.08),rgba(255,255,255,0.01))] text-soft backdrop-blur-md transition-all duration-500 group-hover:-translate-y-1 group-hover:text-white md:h-[72px] md:w-[72px]"
+                    style={{ ["--hue" as string]: hue }}
+                  >
+                    <span className="absolute inset-0 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-100 [background:radial-gradient(circle,rgba(var(--hue),0.35),transparent_70%)] [box-shadow:0_0_40px_-4px_rgba(var(--hue),0.7)]" />
+                    <Icon className="relative h-[22px] w-[22px]" />
                   </span>
+                  <span className="label !text-[0.62rem] transition-colors duration-300 group-hover:!text-ink">{label}</span>
                 </a>
               </Magnetic>
-              <button
-                type="button"
-                onClick={copy}
-                className="rounded-full border border-line px-6 py-4 text-sm font-medium transition-colors duration-300 hover:border-ink"
-              >
-                {copied ? "Copied ✓" : "Copy email"}
-              </button>
-            </div>
-          </Reveal>
+            </motion.li>
+          ))}
+        </ul>
+      </div>
 
-          <Reveal delay={0.1} className="md:col-span-5">
-            <ul className="border-t border-line">
-              {socials.map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex items-center justify-between border-b border-line py-5 transition-[padding] duration-500 hover:px-3"
-                  >
-                    <span className="text-xl font-medium tracking-tight">{s.label}</span>
-                    <span className="flex items-center gap-3 text-sm text-muted transition-colors group-hover:text-accent">
-                      {s.handle}
-                      <ArrowUpRight />
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
+      {/* digital Earth rising over the horizon */}
+      <div className="relative z-0 -mt-4 md:-mt-10">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[18%] mx-auto h-40 w-[70%] rounded-[100%] bg-[radial-gradient(ellipse,rgba(124,108,255,0.35),transparent_70%)] blur-3xl" />
+        <div className="relative left-1/2 h-[max(300px,min(64vw,560px))] w-[max(560px,min(140vw,1100px))] -translate-x-1/2 overflow-hidden [mask-image:linear-gradient(180deg,#000_70%,transparent)]">
+          <div className="absolute left-0 top-0 w-full">
+            <EarthGlobe />
+          </div>
         </div>
+      </div>
 
-        <div className="mt-24 flex flex-col gap-4 border-t border-line py-8 text-sm text-muted md:flex-row md:items-center md:justify-between">
-          <p>
-            © {2026} {profile.fullName}
-          </p>
-          <p className="flex items-center gap-3">
-            <span className="live-dot" />
-            {profile.location} · <LocalTime />
+      <div className="shell relative z-10">
+        <div className="flex flex-col items-center gap-4 border-t border-white/[0.06] py-8 text-[0.8rem] text-muted md:flex-row md:justify-between">
+          <p>© 2026 {profile.fullName}</p>
+          <p className="flex items-center gap-2.5">
+            <span className="live-dot" /> {profile.location} · Open to remote work
           </p>
           <button
             type="button"
-            onClick={() =>
-              window.__lenis ? window.__lenis.scrollTo(0, { duration: 1.6 }) : window.scrollTo({ top: 0, behavior: "smooth" })
-            }
-            className="text-left transition-colors hover:text-ink md:text-right"
+            onClick={() => (window.__lenis ? window.__lenis.scrollTo(0, { duration: 2 }) : window.scrollTo({ top: 0, behavior: "smooth" }))}
+            className="transition-colors hover:text-ink"
           >
             Back to top ↑
           </button>

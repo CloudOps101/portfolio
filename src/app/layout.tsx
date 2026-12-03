@@ -1,14 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Instrument_Serif, JetBrains_Mono, Manrope, Outfit } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import SpaceBackground from "@/components/SpaceBackground";
 import Cursor from "@/components/Cursor";
 import Nav from "@/components/Nav";
 import Preloader from "@/components/Preloader";
 import { profile } from "@/lib/data";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Outfit: geometric, round forms that echo the orbits; elegant at light weights for headings.
+const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], weight: ["200", "300", "400", "500"] });
+// Manrope: modern, open and very legible for body copy, with a quiet technical character.
+const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: ["300", "400", "500", "600"] });
+const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], weight: ["400", "500"] });
 const serif = Instrument_Serif({
   variable: "--font-instrument",
   subsets: ["latin"],
@@ -17,7 +21,7 @@ const serif = Instrument_Serif({
 });
 
 const description =
-  "Senior full-stack developer with 8+ years building web apps, SaaS platforms and e-commerce stores, backed by ten years of cloud and DevOps engineering.";
+  "Senior full-stack developer with 8+ years building web apps, SaaS platforms, e-commerce stores and mobile apps with React, Next.js, Node.js and Laravel.";
 
 export const metadata: Metadata = {
   title: {
@@ -25,18 +29,7 @@ export const metadata: Metadata = {
     template: `%s — ${profile.name}`,
   },
   description,
-  keywords: [
-    "Full-Stack Developer",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Node.js",
-    "Laravel",
-    "Shopify",
-    "DevOps",
-    "AWS",
-    "Kubernetes",
-  ],
+  keywords: ["Full-Stack Developer", "React", "Next.js", "TypeScript", "Node.js", "Laravel", "Shopify", "SaaS"],
   authors: [{ name: profile.fullName, url: profile.github }],
   openGraph: {
     title: `${profile.name} — Senior Full-Stack Developer`,
@@ -46,22 +39,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08090a",
+  themeColor: "#03040b",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} antialiased`}
-    >
+    <html lang="en" className={`${outfit.variable} ${manrope.variable} ${mono.variable} ${serif.variable}`}>
       <body>
         <SmoothScroll />
+        <SpaceBackground />
         <Preloader />
         <Cursor />
-        <div className="grain" aria-hidden />
         <Nav />
-        {children}
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );

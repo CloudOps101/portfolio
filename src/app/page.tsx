@@ -1,8 +1,10 @@
 import Hero from "@/components/Hero";
-import About, { Marquee } from "@/components/About";
+import TechMarquee from "@/components/TechMarquee";
+import About from "@/components/About";
 import Work from "@/components/Work";
 import Services from "@/components/Services";
-import DevOps from "@/components/DevOps";
+import Toolkit from "@/components/Toolkit";
+import Process from "@/components/Process";
 import Experience from "@/components/Experience";
 import Contact from "@/components/Contact";
 import { profile } from "@/lib/data";
@@ -12,7 +14,6 @@ const jsonLd = {
   "@type": "Person",
   name: profile.fullName,
   jobTitle: profile.role,
-  email: `mailto:${profile.email}`,
   address: { "@type": "PostalAddress", addressLocality: "Frisco", addressRegion: "TX", addressCountry: "US" },
   sameAs: [profile.github, profile.linkedin],
 };
@@ -23,11 +24,12 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <main>
         <Hero />
-        <Marquee />
+        <TechMarquee />
         <About />
         <Work />
         <Services />
-        <DevOps />
+        <Toolkit />
+        <Process />
         <Experience />
       </main>
       <Contact />

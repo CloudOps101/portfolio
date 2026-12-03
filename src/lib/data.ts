@@ -1,3 +1,5 @@
+import type { TechKey } from "./icons";
+
 export const profile = {
   name: "Opeyemi Ayeni",
   fullName: "Opeyemi David Ayeni",
@@ -11,28 +13,13 @@ export const profile = {
 };
 
 export const stats = [
-  { value: "8+", label: "Years full-stack development" },
-  { value: "10", label: "Years cloud & DevOps" },
-  { value: "7", label: "Professional certifications" },
-  { value: "5.0", label: "Client rating" },
+  { value: 8, suffix: "+", label: "Years building for the web" },
+  { value: 5.0, decimals: 1, label: "Average client rating" },
+  { value: 100, suffix: "%", label: "On-time delivery" },
+  { value: 7, label: "Professional certifications" },
 ];
 
-export const marquee = [
-  "React",
-  "Next.js",
-  "TypeScript",
-  "Node.js",
-  "Laravel",
-  "PostgreSQL",
-  "Supabase",
-  "Shopify",
-  "Flutter",
-  "AWS",
-  "Azure",
-  "Docker",
-  "Kubernetes",
-  "Terraform",
-];
+export const roles = ["React & Next.js engineer", "SaaS product builder", "API & back-end developer", "E-commerce specialist", "Mobile app developer"];
 
 export type Project = {
   slug: string;
@@ -322,44 +309,57 @@ export const projects: Project[] = [
 
 export const services = [
   {
+    key: "saas",
     title: "Web apps & SaaS platforms",
-    body: "Custom products from first wireframe to production: role-based auth, dashboards, admin panels and the data model underneath.",
+    body: "Custom products from first wireframe to production: role-based auth, dashboards, admin panels, analytics and the data model underneath.",
     tags: ["React", "Next.js", "TypeScript", "PostgreSQL"],
   },
   {
-    title: "APIs & integrations",
-    body: "REST APIs, authentication with JWT and OAuth, payments, CRMs, ERPs and third-party services wired together reliably.",
-    tags: ["Node.js", "Express", "Laravel", "REST"],
+    key: "api",
+    title: "APIs & back ends",
+    body: "REST APIs, JWT and OAuth authentication, payments, CRMs and third-party services wired together reliably.",
+    tags: ["Node.js", "Express", "Laravel", "PHP"],
   },
   {
+    key: "commerce",
     title: "E-commerce stores",
     body: "Shopify and WooCommerce builds with custom themes, product logic written in code, checkout, shipping and SEO.",
     tags: ["Shopify", "Liquid", "WooCommerce"],
   },
   {
+    key: "mobile",
     title: "Mobile apps",
-    body: "Cross-platform iOS and Android apps with real-time cloud sync, built from one Flutter codebase.",
-    tags: ["Flutter", "iOS", "Android", "Firebase"],
+    body: "Cross-platform iOS and Android apps with real-time cloud sync, from one Flutter codebase.",
+    tags: ["Flutter", "iOS", "Android"],
   },
   {
-    title: "CMS & marketing sites",
-    body: "Fast, editable websites on WordPress, Webflow or Next.js that clients can keep up to date on their own.",
-    tags: ["WordPress", "Webflow", "Elementor"],
+    key: "ai",
+    title: "AI-powered features",
+    body: "Chat assistants and smart features that answer customers instantly and guide them to the next step.",
+    tags: ["AI chat", "LLM APIs", "Next.js"],
   },
   {
-    title: "Cloud, CI/CD & DevOps",
-    body: "Containerised deployments, pipelines, infrastructure as code and monitoring, so what ships stays fast and stays up.",
-    tags: ["AWS", "Azure", "Docker", "Kubernetes", "Terraform"],
+    key: "launch",
+    title: "Launch & scale",
+    body: "Fast hosting, deployment and monitoring on Vercel, AWS or Azure, so what ships stays fast.",
+    tags: ["Vercel", "AWS", "Docker"],
   },
 ];
 
-export const stack = [
-  { group: "Front end", items: ["React", "Next.js", "TypeScript", "JavaScript", "Vue.js", "Tailwind CSS", "HTML5", "CSS3"] },
-  { group: "Back end", items: ["Node.js", "Express", "Laravel", "PHP", "Python", "REST APIs", "JWT / OAuth"] },
-  { group: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB", "Supabase", "Firebase"] },
-  { group: "Cloud & DevOps", items: ["AWS", "Azure", "GCP", "Vercel", "Docker", "Kubernetes", "Terraform", "CI/CD", "Nginx", "Linux"] },
-  { group: "E-commerce & CMS", items: ["Shopify", "WooCommerce", "WordPress", "Webflow", "Squarespace"] },
-  { group: "Mobile & design", items: ["Flutter", "iOS", "Android", "Figma", "UI/UX", "Prototyping"] },
+export const toolkit: { group: string; items: TechKey[] }[] = [
+  { group: "Front end", items: ["react", "next", "typescript", "javascript", "vue", "tailwind", "redux", "vite"] },
+  { group: "Back end", items: ["node", "express", "laravel", "php", "python", "graphql", "jwt", "postman"] },
+  { group: "Data", items: ["postgres", "mysql", "mongodb", "supabase", "firebase", "redis", "prisma"] },
+  { group: "Commerce & CMS", items: ["shopify", "woocommerce", "wordpress", "webflow", "squarespace", "elementor", "stripe", "hubspot"] },
+  { group: "Mobile & design", items: ["flutter", "ios", "android", "figma"] },
+  { group: "Cloud & tools", items: ["vercel", "aws", "azure", "docker", "cloudflare", "git", "github", "jira"] },
+];
+
+export const steps = [
+  { n: "01", title: "Discover", body: "We agree on goals, users and scope. You get a clear plan, a realistic timeline and a fixed set of deliverables." },
+  { n: "02", title: "Design", body: "Flows and interfaces in Figma, reviewed with you before a line of production code is written." },
+  { n: "03", title: "Build", body: "Typed, tested code with a staging preview of every change and a written progress update every day." },
+  { n: "04", title: "Launch & support", body: "Deployment, SEO and handover of code and accounts, with long-term support after launch." },
 ];
 
 export const experience = [
@@ -412,13 +412,4 @@ export const certifications = [
   { name: "Certified Associate in Python Programming", issuer: "Python Institute" },
   { name: "Security+", issuer: "CompTIA" },
   { name: "Linux+", issuer: "CompTIA" },
-];
-
-export const pipeline = [
-  { step: "Commit", tool: "Git · GitHub" },
-  { step: "Build", tool: "Docker" },
-  { step: "Test", tool: "CI runners" },
-  { step: "Scan", tool: "Image scanning" },
-  { step: "Deploy", tool: "ArgoCD · Helm" },
-  { step: "Observe", tool: "Grafana · Prometheus" },
 ];

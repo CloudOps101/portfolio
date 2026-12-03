@@ -1,171 +1,169 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
-import { motion, useMotionTemplate, useMotionValue, useScroll, useTransform } from "motion/react";
-import { profile, stats } from "@/lib/data";
-import { ArrowDown, ArrowUpRight, EASE, Lines, Magnetic } from "./ui";
+import { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { profile, roles, stats } from "@/lib/data";
+import OrbitAvatar from "./OrbitAvatar";
+import { ArrowRight, ArrowUpRight, CountUp, EASE, GitHubIcon, LinkedInIcon, Lines, Magnetic } from "./ui";
+
+function RoleTyper({ start }: { start: number }) {
+  const [i, setI] = useState(0);
+  const [text, setText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), start * 1000);
+    return () => clearTimeout(t);
+  }, [start]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const full = roles[i];
+    let t: ReturnType<typeof setTimeout> | undefined;
+    if (!deleting && text === full) t = setTimeout(() => setDeleting(true), 2200);
+    else if (deleting && text === "") {
+      t = setTimeout(() => {
+        setDeleting(false);
+        setI((n) => (n + 1) % roles.length);
+      }, 250);
+    } else
+      t = setTimeout(
+        () => setText(deleting ? full.slice(0, text.length - 1) : full.slice(0, text.length + 1)),
+        deleting ? 28 : 55,
+      );
+    return () => clearTimeout(t);
+  }, [text, deleting, i, ready]);
+
+  return (
+    <span className="text-ink">
+      {text}
+      <span className="caret ml-0.5 inline-block h-[1em] w-px translate-y-[0.15em] bg-cyan" />
+    </span>
+  );
+}
 
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const [base] = useState(() => (typeof window !== "undefined" && window.__booted ? 0.1 : 1.55));
+  const [base] = useState(() => (typeof window !== "undefined" && window.__booted ? 0.1 : 2.3));
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const portraitY = useTransform(scrollYProgress, [0, 1], ["0%", "-18%"]);
-  const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-  const fade = useTransform(scrollYProgress, [0.5, 1], [1, 0]);
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
+  const opacity = useTransform(scrollYProgress, [0.35, 0.95], [1, 0]);
+  const avatarY = useTransform(scrollYProgress, [0, 1], ["0%", "-12%"]);
 
-  const mx = useMotionValue(50);
-  const my = useMotionValue(30);
-  const spotlight = useMotionTemplate`radial-gradient(520px circle at ${mx}% ${my}%, rgba(200,255,62,0.10), transparent 65%)`;
-
-  const fadeUp = (delay: number) => ({
-    initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.9, ease: EASE, delay: base + delay },
+  const fade = (d: number) => ({
+    initial: { opacity: 0, y: 18, filter: "blur(8px)" },
+    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+    transition: { duration: 1.1, ease: EASE, delay: base + d },
   });
 
   return (
-    <section
-      ref={ref}
-      className="relative flex min-h-svh flex-col overflow-hidden pt-28 md:pt-32"
-      onMouseMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        mx.set(((e.clientX - r.left) / r.width) * 100);
-        my.set(((e.clientY - r.top) / r.height) * 100);
-      }}
-    >
-      {/* Atmosphere */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="grid-lines absolute inset-0" />
-        <div className="blob absolute -left-[10%] top-[8%] h-[42vw] w-[42vw] rounded-full bg-accent/[0.13]" />
-        <div
-          className="blob absolute -right-[8%] top-[30%] h-[36vw] w-[36vw] rounded-full bg-[#3b82f6]/[0.14]"
-          style={{ animationDelay: "-7s" }}
-        />
-        <motion.div className="absolute inset-0" style={{ background: spotlight }} />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
+    <section ref={ref} className="relative flex min-h-svh items-center overflow-hidden pb-24 pt-32 lg:pt-28">
+      {/* horizon + digital floor */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] [perspective:500px]">
+        <div className="grid-floor absolute inset-x-[-50%] bottom-0 h-[160%] origin-bottom [transform:rotateX(72deg)]" />
+        <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(143,180,255,0.5),transparent)]" />
+        <div className="absolute inset-x-[10%] -top-24 h-48 rounded-[100%] bg-[radial-gradient(ellipse,rgba(124,108,255,0.25),transparent_70%)] blur-2xl" />
       </div>
 
-      <motion.div style={{ opacity: fade }} className="shell relative flex flex-1 flex-col">
-        <motion.div {...fadeUp(0)} className="flex flex-wrap items-center justify-between gap-4">
-          <p className="label flex items-center gap-3 !text-ink">
-            <span className="live-dot" />
-            Available for new projects
-          </p>
-          <p className="label">{profile.location} · Open to remote</p>
-        </motion.div>
-
-        <div className="relative mt-8 grid flex-1 items-end gap-10 md:mt-10 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <motion.div style={{ y: titleY }}>
-            <motion.p {...fadeUp(0.05)} className="mb-5 text-lg text-muted md:text-xl">
-              Hi, I&rsquo;m <span className="text-ink">{profile.name}</span> — senior
-            </motion.p>
-            <h1 className="text-[clamp(3.4rem,11vw,10.5rem)] font-semibold leading-[0.84] tracking-[-0.055em]">
-              <Lines
-                onView={false}
-                delay={base}
-                lines={[
-                  <span key="a">Full-Stack</span>,
-                  <span key="b" className="flex items-baseline gap-[0.12em]">
-                    Developer
-                    <span className="inline-block h-[0.13em] w-[0.13em] rounded-full bg-accent" />
-                  </span>,
-                ]}
-              />
-            </h1>
-            <motion.p
-              {...fadeUp(0.45)}
-              className="serif-accent mt-5 text-[clamp(1.7rem,4.6vw,4.2rem)] leading-none text-muted"
-            >
-              with a <span className="text-accent">DevOps</span> backbone.
-            </motion.p>
+      <motion.div style={{ opacity }} className="shell relative grid items-center gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
+        <motion.div style={{ y }} className="order-2 lg:order-1">
+          <motion.div {...fade(0)}>
+            <span className="glass inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-[0.78rem] text-soft">
+              <span className="rounded-full bg-[linear-gradient(120deg,#6d5dfc,#22b8d8)] px-2 py-0.5 text-[0.62rem] font-medium uppercase tracking-wider text-white">
+                Open
+              </span>
+              Available for new projects
+            </span>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, rotate: 6 }}
-            animate={{ opacity: 1, scale: 1, rotate: 3 }}
-            transition={{ duration: 1.3, ease: EASE, delay: base + 0.25 }}
-            style={{ y: portraitY }}
-            className="relative mx-auto w-[min(72vw,300px)] lg:mx-0 lg:mb-4 lg:w-[clamp(240px,21vw,340px)]"
-          >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] border border-white/10 bg-surface shadow-[0_40px_120px_-30px_rgba(200,255,62,0.25)]">
-              <Image
-                src="/images/opeyemi.webp"
-                alt="Portrait of Opeyemi Ayeni"
-                fill
-                priority
-                sizes="(min-width: 1024px) 340px, 300px"
-                className="object-cover object-top"
-              />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/80 to-transparent p-4 pt-16">
-                <div>
-                  <p className="text-sm font-medium">{profile.name}</p>
-                  <p className="label mt-1 !text-[0.62rem]">Full-stack · Cloud</p>
-                </div>
-                <span className="chip !border-white/20 !bg-black/40 !py-1 !text-[0.7rem] backdrop-blur">
-                  8+ yrs
-                </span>
-              </div>
-            </div>
-            <div className="absolute -left-12 -top-12 hidden h-28 w-28 items-center justify-center rounded-full bg-accent text-black sm:flex">
-              <svg viewBox="0 0 100 100" className="spin-slow absolute inset-0 h-full w-full">
-                <defs>
-                  <path id="circle" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" />
-                </defs>
-                <text className="fill-black font-mono text-[9.4px] uppercase tracking-[0.2em]">
-                  <textPath href="#circle">Design · Build · Ship · Scale · </textPath>
-                </text>
-              </svg>
-              <ArrowDown className="h-6 w-6" />
-            </div>
-          </motion.div>
-        </div>
+          <motion.p {...fade(0.1)} className="mt-8 text-[0.95rem] text-muted">
+            Hi, I&rsquo;m <span className="text-ink">{profile.name}</span> — Senior Full-Stack Developer
+          </motion.p>
 
-        <div className="mt-10 grid gap-10 border-t border-line py-8 md:mt-10 lg:grid-cols-12 lg:items-end">
-          <motion.div {...fadeUp(0.6)} className="lg:col-span-5">
-            <p className="max-w-md text-base leading-relaxed text-muted md:text-lg">
-              I design, build and ship web apps, SaaS platforms and e-commerce stores from first
-              wireframe to production, on infrastructure I know how to run.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Magnetic>
-                <a
-                  href="#work"
-                  className="group flex items-center gap-3 rounded-full bg-accent py-2 pl-6 pr-2 text-sm font-medium text-black"
-                >
-                  View selected work
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black text-accent transition-transform duration-500 group-hover:rotate-[-90deg]">
-                    <ArrowDown />
-                  </span>
-                </a>
-              </Magnetic>
-              <a
-                href={profile.resume}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex items-center gap-2 rounded-full border border-line px-6 py-[1.05rem] text-sm font-medium transition-colors duration-300 hover:border-ink"
-              >
-                Download résumé
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <h1 className="mt-3 text-[clamp(2.3rem,5vw,4.3rem)] font-extralight leading-[1.08] tracking-[-0.04em]">
+            <Lines
+              onView={false}
+              delay={base + 0.15}
+              lines={[
+                <span key="a">I build digital</span>,
+                <span key="b">
+                  products that feel <span className="serif text-gradient pr-1 text-[1.12em]">effortless.</span>
+                </span>,
+              ]}
+            />
+          </h1>
+
+          <motion.p {...fade(0.5)} className="mt-6 h-6 font-mono text-[0.85rem] text-muted">
+            <span className="text-violet">~/</span> <RoleTyper start={base + 0.8} />
+          </motion.p>
+
+          <motion.p {...fade(0.6)} className="mt-6 max-w-lg text-[1rem] leading-relaxed text-soft/90">
+            Web apps, SaaS platforms and e-commerce stores designed and engineered end to end, from the first
+            Figma frame to a fast, reliable production launch.
+          </motion.p>
+
+          <motion.div {...fade(0.7)} className="mt-9 flex flex-wrap items-center gap-3">
+            <Magnetic>
+              <a href="#work" className="btn-primary group">
+                Explore my work
+                <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
               </a>
+            </Magnetic>
+            <a href={profile.resume} target="_blank" rel="noreferrer" className="btn-ghost group">
+              Résumé
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+            <div className="ml-1 flex items-center gap-1">
+              {[
+                { href: profile.github, label: "GitHub", Icon: GitHubIcon },
+                { href: profile.linkedin, label: "LinkedIn", Icon: LinkedInIcon },
+              ].map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors duration-300 hover:bg-white/[0.06] hover:text-ink"
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                </a>
+              ))}
             </div>
           </motion.div>
 
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:col-span-7">
+          <motion.dl {...fade(0.85)} className="mt-14 grid max-w-xl grid-cols-2 gap-6 border-t border-line pt-8 sm:grid-cols-4">
             {stats.map((s, i) => (
-              <motion.div key={s.label} {...fadeUp(0.7 + i * 0.08)}>
+              <div key={s.label}>
                 <dt className="sr-only">{s.label}</dt>
                 <dd>
-                  <span className="block text-4xl font-medium tracking-[-0.04em] md:text-5xl">
-                    {s.value}
+                  <span className="block font-[family-name:var(--font-display)] text-[1.7rem] font-light tracking-[-0.03em]">
+                    <CountUp value={s.value} decimals={s.decimals} suffix={s.suffix} delay={base + 0.9 + i * 0.1} />
                   </span>
-                  <span className="mt-2 block text-sm leading-snug text-muted">{s.label}</span>
+                  <span className="mt-1 block text-[0.76rem] leading-snug text-muted">{s.label}</span>
                 </dd>
-              </motion.div>
+              </div>
             ))}
-          </dl>
-        </div>
+          </motion.dl>
+        </motion.div>
+
+        <motion.div style={{ y: avatarY }} className="order-1 lg:order-2">
+          <OrbitAvatar delay={base + 0.1} />
+        </motion.div>
       </motion.div>
+
+      <motion.a
+        href="#about"
+        {...fade(1.2)}
+        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex"
+        aria-label="Scroll to about"
+      >
+        <span className="flex h-9 w-6 justify-center rounded-full border border-white/20 pt-2">
+          <span className="scroll-dot h-1.5 w-1 rounded-full bg-cyan" />
+        </span>
+        <span className="label !text-[0.6rem]">Scroll</span>
+      </motion.a>
     </section>
   );
 }
