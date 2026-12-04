@@ -40,6 +40,8 @@ export default function EarthGlobe() {
     let raf = 0;
     let visible = true;
     const pointer = { x: 0, tx: 0 };
+    // drag-to-rotate state: accumulated offsets plus inertia after release
+    const drag = { active: false, id: -1, lastX: 0, lastY: 0, phi: 0, theta: 0, vPhi: 0, vTheta: 0, lastT: 0 };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -72,6 +74,36 @@ export default function EarthGlobe() {
     };
     const onMove = (e: PointerEvent) => {
       pointer.tx = (e.clientX / window.innerWidth - 0.5) * 0.35;
+      if (!drag.active || e.pointerId !== drag.id) return;
+      const k = 3.2 / size; // one globe width ≈ half a turn
+      const dx = (e.clientX - drag.lastX) * k;
+      const dy = (e.clientY - drag.lastY) * k;
+      const now = performance.now();
+      const dt = Math.max(1, now - drag.lastT);
+      drag.phi += dx;
+      drag.theta = Math.max(-0.5, Math.min(0.6, drag.theta + dy * 0.6));
+      drag.vPhi = (dx / dt) * 16;
+      drag.vTheta = ((dy * 0.6) / dt) * 16;
+      drag.lastX = e.clientX;
+      drag.lastY = e.clientY;
+      drag.lastT = now;
+    };
+    const onDown = (e: PointerEvent) => {
+      drag.active = true;
+      drag.id = e.pointerId;
+      drag.lastX = e.clientX;
+      drag.lastY = e.clientY;
+      drag.lastT = performance.now();
+      drag.vPhi = drag.vTheta = 0;
+      el.setPointerCapture(e.pointerId);
+      box.dataset.dragging = "true";
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId !== drag.id) return;
+      drag.active = false;
+      drag.id = -1;
+      if (performance.now() - drag.lastT > 80) drag.vPhi = drag.vTheta = 0;
+      delete box.dataset.dragging;
     };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -86,13 +118,28 @@ export default function EarthGlobe() {
       const t = (now - start) / 1000;
       pointer.x += (pointer.tx - pointer.x) * 0.04;
       const sway = reduce ? 0 : Math.sin(t * 0.25) * 0.18;
+      if (!drag.active) {
+        // glide on after a flick, then ease the tilt back to the home view
+        drag.phi += drag.vPhi;
+        drag.theta += drag.vTheta;
+        drag.vPhi *= 0.95;
+        drag.vTheta *= 0.9;
+        drag.theta *= 0.97;
+        // after a few idle seconds, turn Texas back to face the viewer
+        if (now - drag.lastT > 3000 && Math.abs(drag.vPhi) < 0.002) {
+          const home = Math.round(drag.phi / (Math.PI * 2)) * Math.PI * 2;
+          drag.phi += (home - drag.phi) * 0.025;
+        }
+      }
       const arcs: Arc[] = reach.map((r) => {
         const p = reduce ? 1 : ((t * 0.22 + r.offset) % 1.4) / 1.4;
         return { from: FRISCO, to: r.to, progress: [Math.max(0, p * 1.4 - 0.35), Math.min(1, p * 1.4)] as [number, number] };
       });
       const pulse = 0.065 + Math.sin(t * 3) * 0.015;
+      const phi = PHI0 + sway + pointer.x + drag.phi;
       globe.update({
-        phi: PHI0 + sway + pointer.x,
+        phi,
+        theta: 0.22 + drag.theta,
         arcs,
         markers: [{ ...texas[0], size: pulse }, ...texas.slice(1), ...reachMarkers],
       });
@@ -102,6 +149,9 @@ export default function EarthGlobe() {
       if (anchor && tag.current) {
         tag.current.style.left = anchor.style.left;
         tag.current.style.top = anchor.style.top;
+        // fade the tag out as Texas turns to the far side
+        const facing = Math.cos(phi - PHI0) * Math.cos(drag.theta);
+        tag.current.style.opacity = String(Math.max(0, Math.min(1, (facing - 0.15) / 0.35)));
       }
       raf = requestAnimationFrame(frame);
     }
@@ -109,6 +159,9 @@ export default function EarthGlobe() {
     io.observe(box);
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
     const fadeIn = setTimeout(() => setReady(true), 120);
 
     return () => {
@@ -117,16 +170,19 @@ export default function EarthGlobe() {
       io.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
       globe.destroy();
     };
   }, []);
 
   return (
-    <div ref={wrap} className="relative aspect-square w-full">
+    <div ref={wrap} data-cursor="Drag" className="group/globe relative aspect-square w-full">
       <canvas
         ref={canvas}
-        className="h-full w-full transition-opacity duration-[2s]"
-        style={{ opacity: ready ? 1 : 0, contain: "layout paint size" }}
+        className="h-full w-full cursor-grab transition-opacity duration-[2s] group-data-[dragging=true]/globe:cursor-grabbing"
+        style={{ opacity: ready ? 1 : 0, contain: "layout paint size", touchAction: "pan-y" }}
       />
 
       {/* Texas shine */}

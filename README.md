@@ -18,7 +18,7 @@ src/app/work/[slug]        Case-study pages (one per project in data.ts)
 src/components             Sections and UI primitives
 public/work                Project cover images
 public/Opeyemi_Ayeni_Resume.pdf
-resume/resume.html         Resume source (print to PDF from Chrome)
+resume/build.mjs           Resume source: `node resume/build.mjs` writes resume.html, then print it to PDF from Chrome
 ```
 
 To edit copy, links or projects, change `src/lib/data.ts`.

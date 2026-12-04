@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { TechIcon, type TechKey } from "@/lib/icons";
+import { tech, TechIcon, type TechKey } from "@/lib/icons";
 import { EASE } from "./ui";
 
 const outer: { id: TechKey; a: number }[] = [
@@ -18,15 +18,25 @@ const inner: { id: TechKey; a: number }[] = [
 ];
 
 function Planet({ id, angle, radius, dir, dur }: { id: TechKey; angle: number; radius: number; dir: "cw" | "ccw"; dur: string }) {
+  const color = tech[id].color;
   return (
+    // zero-size anchor exactly on the orbit line, so every rotation pivots on the logo's centre
     <div
-      className="absolute left-1/2 top-1/2"
+      className="absolute left-1/2 top-1/2 h-0 w-0"
       style={{ transform: `rotate(${angle}deg) translateX(${radius}cqw) rotate(${-angle}deg)` }}
     >
       {/* counter-rotate against the orbit so the logo stays upright */}
-      <div className={dir === "cw" ? "orbit-ccw" : "orbit-cw"} style={{ ["--dur" as string]: dur }}>
-        <div className="glass flex h-[12cqw] w-[12cqw] max-h-14 max-w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl shadow-[0_8px_30px_-6px_rgba(0,0,0,0.7)]">
-          <TechIcon id={id} className="h-[45%] w-[45%]" />
+      <div className={`absolute left-0 top-0 h-0 w-0 ${dir === "cw" ? "orbit-ccw" : "orbit-cw"}`} style={{ ["--dur" as string]: dur }}>
+        <div className="group/icon absolute left-0 top-0 h-[8.5cqw] max-h-10 w-[8.5cqw] max-w-10 -translate-x-1/2 -translate-y-1/2">
+          <span
+            aria-hidden
+            className="absolute -inset-[70%] rounded-full opacity-60 blur-md transition-opacity duration-500 group-hover/icon:opacity-100"
+            style={{ background: `radial-gradient(circle, ${color}55, transparent 62%)` }}
+          />
+          <TechIcon
+            id={id}
+            className="relative h-full w-full drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover/icon:scale-110"
+          />
         </div>
       </div>
     </div>

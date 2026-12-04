@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { profile, roles, stats } from "@/lib/data";
 import OrbitAvatar from "./OrbitAvatar";
-import { ArrowRight, ArrowUpRight, CountUp, EASE, GitHubIcon, LinkedInIcon, Lines, Magnetic } from "./ui";
+import { ArrowRight, ArrowUpRight, CountUp, DownloadIcon, EASE, GitHubIcon, LinkedInIcon, Lines, Magnetic } from "./ui";
 
 function RoleTyper({ start }: { start: number }) {
   const [i, setI] = useState(0);
@@ -110,10 +110,30 @@ export default function Hero() {
                 <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
               </a>
             </Magnetic>
-            <a href={profile.resume} target="_blank" rel="noreferrer" className="btn-ghost group">
-              Résumé
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
+            <div className="group/cv inline-flex items-center rounded-full border border-line-2 bg-white/[0.02] transition-colors duration-300 hover:border-violet/60">
+              <a
+                href={profile.resume}
+                download="Opeyemi_Ayeni_Resume.pdf"
+                className="group inline-flex items-center gap-2.5 rounded-l-full py-[0.85rem] pl-5 pr-3.5 text-[0.88rem] font-medium text-ink transition-colors duration-300 hover:bg-[rgba(124,108,255,0.08)]"
+              >
+                <span className="relative flex h-4 w-4 overflow-hidden">
+                  <DownloadIcon className="h-4 w-4 transition-transform duration-500 group-hover:translate-y-full" />
+                  <DownloadIcon className="absolute inset-0 h-4 w-4 -translate-y-full text-cyan transition-transform duration-500 group-hover:translate-y-0" />
+                </span>
+                Download CV
+              </a>
+              <span className="h-5 w-px bg-line-2" />
+              <a
+                href={profile.resume}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="View résumé in a new tab"
+                title="View résumé"
+                className="group inline-flex items-center rounded-r-full py-[0.85rem] pl-3 pr-4 text-muted transition-colors duration-300 hover:bg-[rgba(124,108,255,0.08)] hover:text-ink"
+              >
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            </div>
             <div className="ml-1 flex items-center gap-1">
               {[
                 { href: profile.github, label: "GitHub", Icon: GitHubIcon },

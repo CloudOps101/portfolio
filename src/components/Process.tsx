@@ -6,7 +6,7 @@ import { steps } from "@/lib/data";
 import Planet, { type PlanetKind } from "./Planet";
 import { SectionHead } from "./ui";
 
-const kinds: PlanetKind[] = ["rocky", "ringed", "gas", "ocean"];
+const kinds: PlanetKind[] = ["mars", "saturn", "neptune", "earth"];
 const W = 1000;
 const H = 170;
 const xs = [125, 375, 625, 875];
@@ -38,7 +38,7 @@ function DesktopStep({ i, progress }: { i: number; progress: MotionValue<number>
   return (
     <div className="absolute top-0 -translate-x-1/2" style={{ left: `${(xs[i] / W) * 100}%`, width: "24%" }}>
       <div className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2" style={{ top: yAt(xs[i]) }}>
-        <Planet kind={kinds[i]} lit={lit} />
+        <Planet kind={kinds[i]} lit={lit} size={86} />
       </div>
       <div style={{ paddingTop: H + 28 }}>
         <StepText s={steps[i]} lit={lit} center />
@@ -52,7 +52,7 @@ function MobileStep({ i, progress }: { i: number; progress: MotionValue<number> 
   return (
     <li className="relative grid grid-cols-[72px_1fr] items-start gap-5">
       <div className="flex justify-center pt-1">
-        <Planet kind={kinds[i]} lit={lit} size={52} />
+        <Planet kind={kinds[i]} lit={lit} size={50} />
       </div>
       <StepText s={steps[i]} lit={lit} />
     </li>

@@ -157,7 +157,7 @@ function NavInner() {
             <div className="flex gap-6 text-sm text-muted">
               <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
               <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-              <a href={profile.resume} target="_blank" rel="noreferrer">Résumé</a>
+              <a href={profile.resume} download="Opeyemi_Ayeni_Resume.pdf">Download CV</a>
             </div>
           </motion.div>
         )}

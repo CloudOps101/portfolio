@@ -7,20 +7,19 @@ import { Eyebrow, GitHubIcon, LinkedInIcon, Lines, Magnetic, Reveal } from "./ui
 
 const EarthGlobe = dynamic(() => import("./EarthGlobe"), { ssr: false });
 
+// Solid glyphs so all four marks share the weight of the GitHub and LinkedIn logos.
 function MailIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="3" y="5" width="18" height="14" rx="3" />
-      <path d="m4 7 8 6 8-6" />
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h15A2.5 2.5 0 0 1 22 6.5v.32l-10 6.1-10-6.1V6.5Zm0 2.66v8.34A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5V9.16l-9.48 5.78a1 1 0 0 1-1.04 0L2 9.16Z" />
     </svg>
   );
 }
 
 function ResumeIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
-      <path d="M14 3v5h5M9 13h6M9 17h4" />
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" fillRule="evenodd" aria-hidden>
+      <path d="M6.5 2H14l6 6v11.5A2.5 2.5 0 0 1 17.5 22h-11A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Zm7 1.8V8.5h4.7L13.5 3.8ZM8 12.4v1.7h8v-1.7H8Zm0 3.6v1.7h5.5V16H8Z" />
     </svg>
   );
 }
@@ -29,7 +28,7 @@ const links = [
   { label: "Email", href: `mailto:${profile.email}`, Icon: MailIcon, external: false, hue: "167,139,250" },
   { label: "GitHub", href: profile.github, Icon: GitHubIcon, external: true, hue: "226,232,240" },
   { label: "LinkedIn", href: profile.linkedin, Icon: LinkedInIcon, external: true, hue: "96,165,250" },
-  { label: "Résumé", href: profile.resume, Icon: ResumeIcon, external: true, hue: "103,232,249" },
+  { label: "Résumé", href: profile.resume, Icon: ResumeIcon, external: false, download: true, hue: "103,232,249" },
 ];
 
 export default function Contact() {
@@ -45,33 +44,38 @@ export default function Contact() {
         <Reveal delay={0.15}>
           <p className="mx-auto mt-7 max-w-lg text-[1rem] leading-relaxed text-muted">
             Tell me what you are building. I&rsquo;ll come back with clear next steps, a realistic timeline and an honest view of scope.
-          </p>
+        </p>
         </Reveal>
 
-        <ul className="mt-12 flex flex-wrap justify-center gap-4 md:gap-6">
-          {links.map(({ label, href, Icon, external, hue }, i) => (
+        <ul className="mt-14 flex flex-wrap justify-center gap-x-4 gap-y-8 sm:gap-x-10 md:gap-x-16">
+          {links.map(({ label, href, Icon, external, hue, ...rest }, i) => (
             <motion.li
               key={label}
-              initial={{ opacity: 0, y: 24, scale: 0.8 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               viewport={{ once: true }}
               transition={{ duration: 0.9, delay: 0.2 + i * 0.08, ease: [0.16, 1, 0.3, 1] }}
             >
-              <Magnetic strength={0.35}>
+              <Magnetic strength={0.4}>
                 <a
                   href={href}
                   {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-                  aria-label={label}
-                  className="group flex flex-col items-center gap-3"
+                  {...("download" in rest ? { download: "Opeyemi_Ayeni_Resume.pdf" } : {})}
+                  aria-label={"download" in rest ? "Download résumé (PDF)" : label}
+                  className="group relative flex flex-col items-center gap-4 py-1 sm:px-2"
+                  style={{ ["--hue" as string]: hue }}
                 >
+                  {/* light bloom behind the bare icon */}
                   <span
-                    className="ring-gradient relative flex h-16 w-16 items-center justify-center rounded-full bg-[linear-gradient(160deg,rgba(255,255,255,0.08),rgba(255,255,255,0.01))] text-soft backdrop-blur-md transition-all duration-500 group-hover:-translate-y-1 group-hover:text-white md:h-[72px] md:w-[72px]"
-                    style={{ ["--hue" as string]: hue }}
-                  >
-                    <span className="absolute inset-0 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-100 [background:radial-gradient(circle,rgba(var(--hue),0.35),transparent_70%)] [box-shadow:0_0_40px_-4px_rgba(var(--hue),0.7)]" />
-                    <Icon className="relative h-[22px] w-[22px]" />
-                  </span>
-                  <span className="label !text-[0.62rem] transition-colors duration-300 group-hover:!text-ink">{label}</span>
+                    aria-hidden
+                    className="pointer-events-none absolute left-1/2 top-[18px] h-20 w-20 -translate-x-1/2 -translate-y-1/2 scale-50 rounded-full opacity-0 blur-xl transition-all duration-500 group-hover:scale-100 group-hover:opacity-100 [background:radial-gradient(circle,rgba(var(--hue),0.55),transparent_70%)]"
+                  />
+                  <Icon className="relative h-9 w-9 text-soft transition-all duration-500 [filter:drop-shadow(0_0_0_rgba(var(--hue),0))] group-hover:-translate-y-1 group-hover:text-white group-hover:[filter:drop-shadow(0_0_10px_rgba(var(--hue),0.9))]" />
+                  <span className="label relative !text-[0.6rem] transition-colors duration-300 group-hover:!text-ink">{label}</span>
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-1.5 left-1/2 h-px w-0 -translate-x-1/2 bg-[linear-gradient(90deg,transparent,rgba(var(--hue),0.9),transparent)] transition-all duration-500 group-hover:w-full"
+                  />
                 </a>
               </Magnetic>
             </motion.li>
@@ -87,6 +91,9 @@ export default function Contact() {
             <EarthGlobe />
           </div>
         </div>
+        <p className="pointer-events-none absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border border-white/[0.07] bg-bg/60 px-4 py-1.5 font-mono text-[0.58rem] uppercase tracking-[0.24em] text-muted backdrop-blur-md">
+          <span aria-hidden>←</span> Drag to spin the globe <span aria-hidden>→</span>
+        </p>
       </div>
 
       <div className="shell relative z-10">
@@ -94,7 +101,7 @@ export default function Contact() {
           <p>© 2026 {profile.fullName}</p>
           <p className="flex items-center gap-2.5">
             <span className="live-dot" /> {profile.location} · Open to remote work
-          </p>
+        </p>
           <button
             type="button"
             onClick={() => (window.__lenis ? window.__lenis.scrollTo(0, { duration: 2 }) : window.scrollTo({ top: 0, behavior: "smooth" }))}
